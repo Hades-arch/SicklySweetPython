@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A bilingual English-Chinese lesson on Python variables, parameters, namespaces, scope, and LEGB name lookup.">
+  <title>Python Variables &amp; Scope | Python 变量与作用域</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #151d33;
+      --panel-2: #1d2944;
+      --text: #f3f6ff;
+      --muted: #b7c2dc;
+      --cyan: #70e1f5;
+      --pink: #f7a8d8;
+      --green: #a7f3c2;
+      --line: rgba(255,255,255,.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 20% 0%, #23365d 0, var(--bg) 55%);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .deck { min-height: 100vh; display: grid; grid-template-rows: 1fr auto; }
+    .slide {
+      width: min(1120px, calc(100% - 48px));
+      min-height: min(720px, calc(100vh - 100px));
+      margin: 24px auto 12px;
+      padding: clamp(24px, 5vw, 64px);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      background: linear-gradient(145deg, rgba(29,41,68,.96), rgba(17,25,45,.96));
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: 0 24px 80px rgba(0,0,0,.32);
+    }
+    .slide.active { display: flex; animation: appear .24s ease-out; }
+    @keyframes appear { from { opacity: .35; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .eyebrow { color: var(--cyan); text-transform: uppercase; letter-spacing: .14em; font-weight: 750; font-size: .82rem; }
+    h1 { font-size: clamp(2.7rem, 7vw, 5.8rem); line-height: 1.02; margin: 18px 0; letter-spacing: -.045em; }
+    h2 { font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1.12; margin: 14px 0 24px; letter-spacing: -.035em; }
+    h3 { margin: 0 0 10px; color: var(--cyan); font-size: 1.15rem; }
+    p, li { font-size: clamp(1rem, 1.7vw, 1.28rem); line-height: 1.55; }
+    .translation { color: var(--muted); margin-top: 5px; }
+    .translation strong, .cn { color: var(--pink); }
+    .lead { max-width: 760px; color: var(--muted); font-size: clamp(1.15rem, 2vw, 1.55rem); }
+    .bilingual { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .card { padding: 20px 22px; background: rgba(255,255,255,.045); border: 1px solid var(--line); border-radius: 16px; }
+    .card p:first-of-type { margin-top: 8px; }
+    .tag { display: inline-block; padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--green); font-size: .9rem; margin: 4px 5px 4px 0; }
+    pre { overflow: auto; margin: 12px 0; padding: 18px 20px; background: #080d19; border: 1px solid var(--line); border-radius: 14px; color: #e6edff; font: .96rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--green); }
+    .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 18px 0; }
+    .flow span { padding: 12px 16px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); font-weight: 750; }
+    .flow b { color: var(--pink); font-size: 1.3rem; }
+    .big { font-size: clamp(1.5rem, 3vw, 2.4rem); font-weight: 750; }
+    .controls { width: min(1120px, calc(100% - 48px)); margin: 0 auto 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--muted); }
+    .buttons { display: flex; gap: 10px; }
+    button { cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 10px; padding: 10px 16px; font: inherit; }
+    button:hover { border-color: var(--cyan); }
+    button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+    .progress { height: 5px; background: rgba(255,255,255,.1); border-radius: 5px; overflow: hidden; flex: 1; max-width: 300px; }
+    .progress div { height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--pink)); transition: width .2s; }
+    .hint { font-size: .88rem; }
+    @media (max-width: 700px) {
+      .slide { width: calc(100% - 20px); min-height: calc(100vh - 95px); margin: 10px auto; padding: 24px 20px; }
+      .bilingual { grid-template-columns: 1fr; gap: 10px; }
+      .controls { width: calc(100% - 20px); margin-bottom: 10px; }
+      .hint { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="deck" aria-label="Python Variables and Scope lesson">
+    <section class="slide active" aria-label="Slide 1: Title">
+      <div class="eyebrow">Python Foundations · Lesson 01</div>
+      <h1>Variables<br>&amp; Scope</h1>
+      <p class="lead">Names, objects, function parameters, namespaces, and the LEGB lookup rule.</p>
+      <p class="translation"><strong>变量与作用域</strong><br>名称、对象、函数参数、命名空间，以及 LEGB 查找规则。</p>
+      <div><span class="tag">English + 中文</span><span class="tag">Lecture slides</span><span class="tag">Use ← → keys</span></div>
+    </section>
+
+    <section class="slide" aria-label="Slide 2: Learning goals">
+      <div class="eyebrow">01 · Learning goals</div>
+      <h2>What will we learn?</h2>
+      <div class="bilingual">
+        <article class="card"><h3>By the end, you can…</h3><ul><li>Explain what a Python variable is.</li><li>Distinguish parameters from arguments.</li><li>Describe namespaces and scope.</li><li>Trace a name using LEGB.</li></ul></article>
+        <article class="card"><h3>本课结束后，你将能够……</h3><ul><li>解释 Python 变量是什么。</li><li>区分形参与实参。</li><li>说明命名空间与作用域。</li><li>使用 LEGB 追踪名称查找。</li></ul></article>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Slide 3: Variables and objects">
+      <div class="eyebrow">02 · Variables</div>
+      <h2>A variable is a name bound to an object.</h2>
+      <p class="translation">变量是绑定到对象上的名称。</p>
+      <pre><code>age = 18
+name = "Mina"
+age = age + 1</code></pre>
+      <div class="bilingual">
+        <article class="card"><h3>Key idea</h3><p>Assignment binds a name to an object. Python does not require a fixed type declaration; a name can later be rebound.</p></article>
+        <article class="card"><h3>核心概念</h3><p>赋值会把名称绑定到对象。Python 不要求预先声明固定类型；之后可以让名称重新绑定到其他对象。</p></article>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Slide 4: Parameters and arguments">
+      <div class="eyebrow">03 · Function inputs</div>
+      <h2>Parameters vs. arguments</h2>
+      <div class="bilingual">
+        <article class="card"><h3>Parameter</h3><p>A name written in a function definition. It receives a value when the function is called.</p><pre><code>def greet(name):  # parameter</code></pre></article>
+        <article class="card"><h3>形参</h3><p>写在函数定义中的名称；调用函数时，它接收传入的值。</p><pre><code>def greet(name):  # 形参</code></pre></article>
+        <article class="card"><h3>Argument</h3><p>The actual value supplied in a function call.</p><pre><code>greet("Mina")    # argument</code></pre></article>
+        <article class="card"><h3>实参</h3><p>调用函数时实际传入的值。</p><pre><code>greet("Mina")    # 实参</code></pre></article>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Slide 5: Namespaces">
+      <div class="eyebrow">04 · Namespaces</div>
+      <h2>A namespace maps names to objects.</h2>
+      <p class="translation">命名空间是从名称到对象的映射。</p>
+      <pre><code>{"student_name": "Mina", "age": 18}</code></pre>
+      <div class="bilingual">
+        <article class="card"><h3>Think of folders</h3><p>Different folders can contain files with the same name. Likewise, separate namespaces can contain the same name without being the same binding.</p></article>
+        <article class="card"><h3>用文件夹来理解</h3><p>不同文件夹可以有同名文件。同样，不同命名空间可以包含同名名称，但它们并不是同一个绑定。</p></article>
+      </div>
+      <p><code>geometry.value</code> &nbsp; ≠ &nbsp; <code>statistics.value</code></p>
+      <p class="translation">模块名前缀可以区分不同模块中的同名名称。</p>
+    </section>
+
+    <section class="slide" aria-label="Slide 6: Common namespaces">
+      <div class="eyebrow">05 · Where names live</div>
+      <h2>Common namespaces</h2>
+      <div class="bilingual">
+        <article class="card"><h3>Built-in</h3><p>Names provided by Python, such as <code>abs</code>, <code>len</code>, and <code>Exception</code>.</p></article>
+        <article class="card"><h3>内置命名空间</h3><p>Python 提供的名称，例如 <code>abs</code>、<code>len</code> 和 <code>Exception</code>。</p></article>
+        <article class="card"><h3>Global</h3><p>Names defined at module level: variables, functions, classes, and imports.</p></article>
+        <article class="card"><h3>全局命名空间</h3><p>在模块级定义的名称：变量、函数、类和导入的模块等。</p></article>
+        <article class="card"><h3>Local</h3><p>Names created in a function call, including parameters and local variables.</p></article>
+        <article class="card"><h3>局部命名空间</h3><p>函数调用时创建的名称，包括形参和局部变量。</p></article>
+      </div>
+      <p class="translation">类也有自己的命名空间，用于保存类属性和方法名称。</p>
+    </section>
+
+    <section class="slide" aria-label="Slide 7: Scope and LEGB">
+      <div class="eyebrow">06 · Name lookup</div>
+      <h2>LEGB: Python’s lookup order</h2>
+      <div class="flow"><span>L · Local<br><small>局部</small></span><b>→</b><span>E · Enclosing<br><small>外层函数</small></span><b>→</b><span>G · Global<br><small>全局</small></span><b>→</b><span>B · Built-in<br><small>内置</small></span></div>
+      <div class="bilingual">
+        <article class="card"><h3>How it works</h3><p>Python looks from the nearest scope outward and uses the first matching name it finds.</p></article>
+        <article class="card"><h3>查找方式</h3><p>Python 从最近的作用域向外查找，并使用找到的第一个匹配名称。</p></article>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Slide 8: LEGB example">
+      <div class="eyebrow">07 · Example</div>
+      <h2>The nearest binding wins.</h2>
+      <pre><code>name = "global"
+
+def outer():
+    name = "enclosing"
+    def inner():
+        name = "local"
+        print(name)
+    inner()
+
+outer()  # local</code></pre>
+      <div class="bilingual">
+        <article class="card"><h3>Trace it</h3><p><code>inner()</code> finds <code>name</code> locally, so lookup stops. The enclosing and global names are not used.</p></article>
+        <article class="card"><h3>追踪过程</h3><p><code>inner()</code> 在局部作用域找到 <code>name</code>，因此停止查找，不会使用外层或全局名称。</p></article>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Slide 9: Assignment and scope">
+      <div class="eyebrow">08 · Assignment</div>
+      <h2>Reading and assigning are different.</h2>
+      <pre><code>count = 10
+
+def show():
+    count = 20  # a local name
+    print(count)
+
+show()          # 20
+print(count)    # 10</code></pre>
+      <div class="bilingual">
+        <article class="card"><h3>Default behavior</h3><p>Assignment inside a function creates a local binding unless declared otherwise.</p></article>
+        <article class="card"><h3>默认行为</h3><p>在函数内部赋值通常会创建局部绑定，除非明确声明要修改外层名称。</p></article>
+      </div>
+      <p><code>global</code> → module-level binding &nbsp; · &nbsp; <code>nonlocal</code> → enclosing function binding</p>
+      <p class="translation"><code>global</code> 修改模块全局绑定；<code>nonlocal</code> 修改外层函数绑定。</p>
+    </section>
+
+    <section class="slide" aria-label="Slide 10: Mutable objects and parameters">
+      <div class="eyebrow">09 · A useful distinction</div>
+      <h2>Mutating an object ≠ rebinding a name</h2>
+      <pre><code>def add_tag(tags):
+    tags.append("python")  # mutate shared list
+
+def replace_tags(tags):
+    tags = ["new"]          # rebind local name</code></pre>
+      <div class="bilingual">
+        <article class="card"><h3>Mutation</h3><p>Changing a shared mutable object can be visible to the caller.</p></article>
+        <article class="card"><h3>修改对象</h3><p>修改共享的可变对象，调用者通常也能观察到变化。</p></article>
+        <article class="card"><h3>Rebinding</h3><p>Giving a parameter a new object only rebinds the local name.</p></article>
+        <article class="card"><h3>重新绑定</h3><p>让形参指向新对象，只会重新绑定函数内部的名称。</p></article>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Slide 11: Summary">
+      <div class="eyebrow">10 · Takeaways</div>
+      <h2>Keep these ideas in mind.</h2>
+      <div class="bilingual">
+        <article class="card"><h3>In English</h3><ul><li>A variable is a name bound to an object.</li><li>A namespace stores name-to-object bindings.</li><li>Scope determines where a name can be found.</li><li>LEGB is Local → Enclosing → Global → Built-in.</li><li>Parameters are names; arguments are supplied values.</li></ul></article>
+        <article class="card"><h3>中文总结</h3><ul><li>变量是绑定到对象上的名称。</li><li>命名空间保存名称与对象的绑定。</li><li>作用域决定名称可以在哪里被找到。</li><li>LEGB：局部 → 外层 → 全局 → 内置。</li><li>形参是名称；实参是传入的值。</li></ul></article>
+      </div>
+      <p class="big">Questions? / 有问题吗？</p>
+    </section>
+
+    <footer class="controls" aria-label="Slide controls">
+      <div class="buttons"><button id="prev" type="button" aria-label="Previous slide">← Previous</button><button id="next" type="button" aria-label="Next slide">Next →</button></div>
+      <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+      <span id="counter" aria-live="polite">1 / 11</span>
+      <span class="hint">Arrow keys · Home / End</span>
+    </footer>
+  </main>
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll('.slide')];
+      const counter = document.getElementById('counter');
+      const bar = document.getElementById('bar');
+      let current = 0;
+      function show(index) {
+        current = Math.max(0, Math.min(index, slides.length - 1));
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('active', i === current);
+          slide.setAttribute('aria-hidden', String(i !== current));
+        });
+        counter.textContent = `${current + 1} / ${slides.length}`;
+        bar.style.width = `${((current + 1) / slides.length) * 100}%`;
+        document.getElementById('prev').disabled = current === 0;
+        document.getElementById('next').disabled = current === slides.length - 1;
+      }
+      document.getElementById('prev').addEventListener('click', () => show(current - 1));
+      document.getElementById('next').addEventListener('click', () => show(current + 1));
+      document.addEventListener('keydown', event => {
+        if (event.key === 'ArrowRight' || event.key === ' ') { event.preventDefault(); show(current + 1); }
+        if (event.key === 'ArrowLeft') { event.preventDefault(); show(current - 1); }
+        if (event.key === 'Home') show(0);
+        if (event.key === 'End') show(slides.length - 1);
+      });
+      show(0);
+    })();
+  </script>
+</body>
+</html>
