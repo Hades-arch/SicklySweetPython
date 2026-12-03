@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Python variables, parameters, namespaces, scope, and LEGB lookup rule, with Chinese translations.">
+  <title>Python Variables and Scope | Python 变量与作用域</title>
+  <style>
+    :root {
+      --background: #ffffff;
+      --surface: #f7f9fc;
+      --text: #202124;
+      --muted: #5f6368;
+      --border: #dfe3ea;
+      --accent: #1f5fbf;
+      --code: #f1f3f4;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+    }
+    header { border-bottom: 1px solid var(--border); background: #fff; }
+    .header-inner,
+    main,
+    footer {
+      max-width: 920px;
+      margin: 0 auto;
+      padding-left: 24px;
+      padding-right: 24px;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 72px;
+    }
+    .course-name { font-weight: 700; text-decoration: none; color: var(--text); }
+    nav a {
+      margin-left: 18px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.95rem;
+    }
+    nav a:hover { text-decoration: underline; }
+    main { padding-top: 52px; padding-bottom: 72px; }
+    h1 { font-size: clamp(2.2rem, 6vw, 3.5rem); line-height: 1.18; margin: 0 0 12px; }
+    h2 { margin: 52px 0 18px; padding-bottom: 8px; border-bottom: 1px solid var(--border); font-size: 1.65rem; }
+    h3 { margin: 24px 0 8px; font-size: 1.12rem; }
+    p { margin: 10px 0; }
+    ul, ol { padding-left: 24px; }
+    li { margin: 7px 0; }
+    .subtitle { color: var(--muted); font-size: 1.15rem; }
+    .translation { color: var(--muted); }
+    .callout {
+      margin: 24px 0;
+      padding: 18px 20px;
+      border-left: 4px solid var(--accent);
+      background: var(--surface);
+    }
+    .comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 18px 0;
+    }
+    .box {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    pre {
+      overflow-x: auto;
+      margin: 14px 0 18px;
+      padding: 18px;
+      background: var(--code);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: #24292f;
+      line-height: 1.55;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      font-size: 0.92em;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 18px 0;
+    }
+    th, td {
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--surface); }
+    .exercise {
+      margin: 16px 0;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+      padding-bottom: 32px;
+      color: var(--muted);
+    }
+    .top-link { color: var(--accent); }
+    @media (max-width: 680px) {
+      .header-inner {
+        align-items: flex-start;
+        flex-direction: column;
+        justify-content: center;
+        padding-top: 14px;
+        padding-bottom: 14px;
+      }
+      nav a { display: inline-block; margin: 0 14px 0 0; }
+      .comparison { grid-template-columns: 1fr; }
+      main { padding-top: 36px; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header>
+    <div class="header-inner">
+      <a class="course-name" href="../index.html">Python for AI</a>
+      <nav aria-label="Lesson navigation">
+        <a href="#variables">Variables</a>
+        <a href="#parameters">Parameters</a>
+        <a href="#scope">Scope</a>
+        <a href="#exercises">Exercises</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>Variables and Scope</h1>
+    <p class="subtitle">Python variables, parameters, namespaces, scope, and name lookup</p>
+    <p class="translation"><strong>变量与作用域：</strong>Python 变量、参数、命名空间、作用域与名称查找</p>
+
+    <div class="callout">
+      <strong>Lesson objective / 本课目标</strong>
+      <p>Understand how Python names are bound to objects and how names are found across function and module scopes.</p>
+      <p class="translation">理解 Python 名称如何绑定到对象，以及名称如何在函数和模块作用域中被查找。</p>
+    </div>
+
+    <h2 id="variables">1. Variables</h2>
+    <h3>A name bound to an object / 绑定到对象的名称</h3>
+    <p>A Python variable is a name that refers to an object. Assignment does not require a fixed type declaration. The same name can later be rebound to another object.</p>
+    <p class="translation">Python 变量是指向对象的名称。赋值不需要预先声明固定类型，同一个名称之后可以重新绑定到另一个对象。</p>
+
+<pre><code>age = 18
+name = "Mina"
+age = age + 1
+
+print(age)       # 19
+print(type(age)) # &lt;class 'int'&gt;</code></pre>
+
+    <h3>Names and objects / 名称与对象</h3>
+    <p>Assignment may bind two names to the same object. For mutable objects such as lists, changing the object through one name can be visible through another name.</p>
+    <p class="translation">赋值可能让两个名称指向同一个对象。对于列表等可变对象，通过一个名称修改对象，另一个名称也能看到修改后的内容。</p>
+
+<pre><code>first = [1, 2]
+second = first
+second.append(3)
+
+print(first)  # [1, 2, 3]
+print(first is second)  # True</code></pre>
+
+    <p><code>is</code> compares object identity. <code>==</code> compares whether values are equal.</p>
+    <p class="translation"><code>is</code> 判断是否为同一个对象；<code>==</code> 判断值是否相等。</p>
+
+    <h2 id="parameters">2. Parameters and Arguments</h2>
+    <h3>Definition and call / 定义与调用</h3>
+    <table>
+      <thead><tr><th>Term / 术语</th><th>English meaning</th><th>中文含义</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Parameter / 参数</strong></td><td>A name written in the function definition.</td><td>函数定义中写出的名称，也称形参。</td></tr>
+        <tr><td><strong>Argument / 实参</strong></td><td>An actual value supplied when the function is called.</td><td>调用函数时实际传入的值，也称实参。</td></tr>
+      </tbody>
+    </table>
+
+<pre><code>def greet(name):       # name is a parameter / name 是形参
+    print(f"Hello, {name}")
+
+greet("Mina")          # "Mina" is an argument / "Mina" 是实参</code></pre>
+
+    <h3>Positional and keyword arguments / 位置参数与关键字参数</h3>
+<pre><code>def introduce(name, city):
+    print(name, city)
+
+introduce("Mina", "Shanghai")
+introduce(city="Shanghai", name="Mina")</code></pre>
+
+    <p>The first call uses position. The second call uses parameter names as keywords. Keyword arguments can appear in any order after the positional arguments.</p>
+    <p class="translation">第一次调用按位置传参，第二次调用按参数名传参。位置实参之后，关键字实参可以按任意顺序排列。</p>
+
+    <h3>Default values / 默认值</h3>
+<pre><code>def greet(name, greeting="Hello"):
+    print(f"{greeting}, {name}")
+
+greet("Mina")
+greet("Mina", "Hi")</code></pre>
+
+    <p>Do not use a mutable object, such as a list, as a default value because the default object is shared between calls. Use <code>None</code> and create the object inside the function when needed.</p>
+    <p class="translation">不要把列表等可变对象作为默认值，因为默认对象会在多次调用之间共享。需要时可以使用 <code>None</code>，并在函数内部创建对象。</p>
+
+<pre><code>def add_item(item, items=None):
+    if items is None:
+        items = []
+    items.append(item)
+    return items</code></pre>
+
+    <h3>Variable numbers of arguments / 可变数量的参数</h3>
+    <div class="comparison">
+      <div class="box">
+        <strong><code>*args</code></strong>
+        <p>Collects extra positional arguments in a tuple.</p>
+        <p class="translation">收集额外的位置实参，组成元组。</p>
+<pre><code>def total(*numbers):
+    return sum(numbers)
+
+total(1, 2, 3)</code></pre>
+      </div>
+      <div class="box">
+        <strong><code>**kwargs</code></strong>
+        <p>Collects extra keyword arguments in a dictionary.</p>
+        <p class="translation">收集额外的关键字实参，组成字典。</p>
+<pre><code>def show(**details):
+    for key, value in details.items():
+        print(key, value)
+
+show(name="Mina")</code></pre>
+      </div>
+    </div>
+
+    <h2 id="namespaces">3. Namespaces</h2>
+    <p>A namespace is a mapping from names to objects. Most namespaces are implemented using dictionaries.</p>
+    <p class="translation">命名空间是名称到对象的映射。大多数命名空间使用字典实现。</p>
+
+    <div class="callout">
+      <strong>Folder analogy / 文件夹类比</strong>
+      <p>One folder cannot contain two files with the exact same name, but different folders can contain identically named files.</p>
+      <p class="translation">一个文件夹不能包含两个同名文件，但不同文件夹可以分别包含同名文件。</p>
+    </div>
+
+    <h3>Three common namespaces / 三种常见命名空间</h3>
+    <table>
+      <thead><tr><th>Namespace</th><th>Contains</th><th>中文说明</th></tr></thead>
+      <tbody>
+        <tr><td>Built-in</td><td><code>abs</code>, <code>len</code>, <code>range</code>, <code>Exception</code></td><td>Python 提供的内置名称</td></tr>
+        <tr><td>Global</td><td>Module variables, functions, classes, imports, constants</td><td>模块级变量、函数、类、导入内容和常量</td></tr>
+        <tr><td>Local</td><td>Parameters and variables created inside a function call</td><td>函数调用中创建的形参和局部变量</td></tr>
+      </tbody>
+    </table>
+
+    <p>Classes also have a namespace for class attributes and methods. Instances can have a separate namespace for instance attributes.</p>
+    <p class="translation">类还有自己的命名空间，用于保存类属性和方法；实例也可以有保存实例属性的命名空间。</p>
+
+    <h2 id="scope">4. Scope and the LEGB Rule</h2>
+    <p><strong>Scope</strong> is the region of a program where a name can be accessed. Python uses the <strong>LEGB</strong> lookup order:</p>
+    <p class="translation"><strong>作用域</strong>是程序中名称可以被访问的范围。Python 按照 <strong>LEGB</strong> 顺序查找名称。</p>
+
+    <table>
+      <thead><tr><th>Letter</th><th>Scope</th><th>Meaning</th><th>中文含义</th></tr></thead>
+      <tbody>
+        <tr><td><strong>L</strong></td><td>Local</td><td>Inside the current function</td><td>当前函数内部</td></tr>
+        <tr><td><strong>E</strong></td><td>Enclosing</td><td>Outer function scope</td><td>外层函数作用域</td></tr>
+        <tr><td><strong>G</strong></td><td>Global</td><td>Current module</td><td>当前模块</td></tr>
+        <tr><td><strong>B</strong></td><td>Built-in</td><td>Names provided by Python</td><td>Python 提供的内置名称</td></tr>
+      </tbody>
+    </table>
+
+<pre><code>name = "global"
+
+def outer():
+    name = "enclosing"
+
+    def inner():
+        name = "local"
+        print(name)
+
+    inner()
+
+outer()  # local</code></pre>
+
+    <p><code>inner()</code> finds <code>name</code> in its local namespace, so the search stops there. If the local name were removed, Python would continue to the enclosing scope, then global, then built-in.</p>
+    <p class="translation"><code>inner()</code> 在局部命名空间中找到 <code>name</code>，所以停止查找。如果没有局部名称，Python 会继续查找外层作用域，再查全局作用域，最后查内置作用域。</p>
+
+    <h3><code>global</code> and <code>nonlocal</code> / 全局与非局部声明</h3>
+<pre><code>count = 10
+
+def update_global():
+    global count
+    count = 20
+
+update_global()
+print(count)  # 20</code></pre>
+
+<pre><code>def outer():
+    count = 10
+
+    def inner():
+        nonlocal count
+        count = 20
+
+    inner()
+    print(count)  # 20</code></pre>
+
+    <p>Use these declarations only when you intentionally need to modify a name in an outer scope.</p>
+    <p class="translation">只有在确定需要修改外层作用域中的名称时，才使用这两个声明。</p>
+
+    <h3>Mutating objects versus rebinding names / 修改对象与重新绑定名称</h3>
+<pre><code>def add_tag(tags):
+    tags.append("python")  # mutates the shared object
+
+def replace_tags(tags):
+    tags = ["new"]          # rebinds only the local name
+
+labels = ["study"]
+add_tag(labels)
+print(labels)  # ['study', 'python']
+
+replace_tags(labels)
+print(labels)  # ['study', 'python']</code></pre>
+
+    <p class="translation">函数调用传入的是对象引用。修改可变对象可能影响调用者，但让形参指向新对象，只会重新绑定函数内部的名称。</p>
+
+    <h2 id="exercises">5. Practice Exercises</h2>
+    <div class="exercise">
+      <strong>1. Variables</strong>
+      <p>Create variables for a rectangle's width and height, calculate the area, and print the result.</p>
+      <p class="translation">创建矩形的宽和高变量，计算面积并打印结果。</p>
+    </div>
+    <div class="exercise">
+      <strong>2. Temperature conversion</strong>
+      <p>Write <code>celsius_to_fahrenheit(celsius)</code> using <code>F = C * 9 / 5 + 32</code>.</p>
+      <p class="translation">编写摄氏度转华氏度的函数，使用公式 <code>F = C * 9 / 5 + 32</code>。</p>
+    </div>
+    <div class="exercise">
+      <strong>3. Scope tracing</strong>
+      <p>Predict the output of the following code:</p>
+<pre><code>value = "global"
+
+def outer():
+    value = "enclosing"
+
+    def inner():
+        print(value)
+
+    inner()
+
+outer()</code></pre>
+      <p class="translation">预测上面代码的输出，并说明查找过程。</p>
+    </div>
+    <div class="exercise">
+      <strong>4. Mutable default values</strong>
+      <p>Explain why a list should not be used as a default argument and rewrite the function using <code>None</code>.</p>
+      <p class="translation">解释为什么列表不应作为默认参数，并使用 <code>None</code> 改写函数。</p>
+    </div>
+
+    <h2>Lesson Summary / 本课总结</h2>
+    <ul>
+      <li>A variable is a name bound to an object. / 变量是绑定到对象的名称。</li>
+      <li>A namespace is a mapping from names to objects. / 命名空间是名称到对象的映射。</li>
+      <li>Scope determines which namespaces are available. / 作用域决定哪些命名空间可以访问。</li>
+      <li>LEGB means Local, Enclosing, Global, Built-in. / LEGB 表示局部、外层、全局、内置。</li>
+      <li>Parameters belong to function definitions; arguments belong to function calls. / 参数属于函数定义；实参属于函数调用。</li>
+    </ul>
+
+    <p><a class="top-link" href="#top">Back to top / 返回顶部</a></p>
+  </main>
+
+  <footer>
+    Python for AI · Variables and Scope<br>
+    <span class="translation">Python 与人工智能 · 变量与作用域</span>
+  </footer>
+</body>
+</html>
